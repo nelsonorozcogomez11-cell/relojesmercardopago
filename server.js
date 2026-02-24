@@ -6,13 +6,17 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-// CONFIGURA TUS CREDENCIALES AQUÍ
 const client = new MercadoPagoConfig({ 
-    accessToken: "TU_ACCESS_TOKEN_AQUI" // Usa tu Access Token de Producción
+    accessToken: process.env.MP_ACCESS_TOKEN 
 });
 
 app.post("/create_preference", async (req, res) => {
     try {
+        // Verificamos que lleguen items
+        if (!req.body.items || req.body.items.length === 0) {
+            return res.status(400).json({ error: "Carrito vacío" });
+        }
+
         const preference = new Preference(client);
         const result = await preference.create({
             body: {
@@ -20,15 +24,18 @@ app.post("/create_preference", async (req, res) => {
                 back_urls: {
                     success: "https://auraluxuryperfumes.netlify.app",
                     failure: "https://auraluxuryperfumes.netlify.app",
+                    pending: "https://auraluxuryperfumes.netlify.app"
                 },
                 auto_return: "approved",
-            },
+            }
         });
+
         res.json({ id: result.id });
     } catch (error) {
-        res.status(500).json({ error: "Error al crear la preferencia" });
+        console.error("ERROR DETALLADO:", error);
+        res.status(500).json({ error: error.message });
     }
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Servidor listo en puerto ${PORT}`));
+app.listen(PORT, () => console.log(`Servidor en puerto ${PORT}`));
