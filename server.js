@@ -12,7 +12,6 @@ const client = new MercadoPagoConfig({
 
 app.post("/create_preference", async (req, res) => {
     try {
-        // Verificamos que lleguen items
         if (!req.body.items || req.body.items.length === 0) {
             return res.status(400).json({ error: "Carrito vacío" });
         }
@@ -22,9 +21,10 @@ app.post("/create_preference", async (req, res) => {
             body: {
                 items: req.body.items,
                 back_urls: {
-                    success: "https://auraluxuryperfumes.netlify.app",
-                    failure: "https://auraluxuryperfumes.netlify.app",
-                    pending: "https://auraluxuryperfumes.netlify.app"
+                    // Configurado para tu nueva página de relojes
+                    success: "https://rejolpremium.netlify.app",
+                    failure: "https://rejolpremium.netlify.app",
+                    pending: "https://rejolpremium.netlify.app"
                 },
                 auto_return: "approved",
             }
@@ -39,3 +39,4 @@ app.post("/create_preference", async (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Servidor en puerto ${PORT}`));
+
